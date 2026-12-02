@@ -1,0 +1,18 @@
+# Dados (grandes / não versionar)
+/data/**/*
+!/data/**/.gitkeep
+/models/**/*
+!/models/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.ipynb_checkpoints/
+.ruff_cache/
+
+# Segredos
+.env
+kaggle.json

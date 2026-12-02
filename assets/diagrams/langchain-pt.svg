@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320" role="img" aria-label="LangChain">
+  <rect width="900" height="320" rx="16" fill="#0d1117"/>
+  <!-- user -->
+  <circle cx="90" cy="160" r="46" fill="#161b22" stroke="#66c0f4" stroke-width="2"/>
+  <circle cx="90" cy="148" r="12" fill="#66c0f4"/>
+  <path d="M68,182 Q90,156 112,182" fill="#66c0f4"/>
+  <text x="90" y="230" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">Usuário</text>
+  <!-- question / answer lanes -->
+  <path id="q" d="M140,146 L308,146" stroke="#30363d" stroke-width="2"/>
+  <path d="M308,174 L140,174" stroke="#30363d" stroke-width="2"/>
+  <circle r="5" fill="#66c0f4"><animateMotion dur="3s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.33;1" calcMode="linear" path="M140,146 L308,146"/></circle>
+  <circle r="5" fill="#a4d007"><animateMotion dur="3s" repeatCount="indefinite" keyPoints="0;0;1" keyTimes="0;0.66;1" calcMode="linear" path="M308,174 L140,174"/></circle>
+  <text x="224" y="136" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="11" fill="#66c0f4">pergunta</text>
+  <text x="224" y="194" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="11" fill="#a4d007">resposta</text>
+  <!-- agent -->
+  <g>
+    <rect x="310" y="105" width="180" height="110" rx="14" fill="#161b22" stroke="#1c8c76" stroke-width="2.5"/>
+    <rect x="310" y="105" width="180" height="110" rx="14" fill="none" stroke="#1c8c76" stroke-width="2" opacity="0">
+      <animate attributeName="opacity" values="0.8;0" dur="1.5s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="scale" values="1;1.08" dur="1.5s" additive="sum" repeatCount="indefinite"/>
+    </rect>
+    <text x="400" y="150" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#e6edf3">Agente LangChain</text>
+    <text x="400" y="174" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="12" fill="#1c8c76">tools · RAG · prompts</text>
+    <g transform="translate(382,192)" fill="#1c8c76">
+      <circle cx="0" r="4"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" repeatCount="indefinite"/></circle>
+      <circle cx="18" r="4"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" begin="0.2s" repeatCount="indefinite"/></circle>
+      <circle cx="36" r="4"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" begin="0.4s" repeatCount="indefinite"/></circle>
+    </g>
+  </g>
+  
+    <path d="M490,160 C570,160 530,60 620,60" fill="none" stroke="#30363d" stroke-width="2"/>
+    <circle r="5" fill="#8957e5"><animateMotion dur="3s" begin="1.0s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear"
+      path="M490,160 C570,160 530,60 620,60"/></circle>
+    <rect x="620" y="28" width="170" height="64" rx="10" fill="#161b22" stroke="#8957e5" stroke-width="2"/>
+    <text x="705" y="56" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e6edf3">DataFrame</text>
+    <text x="705" y="76" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e">Steam Games</text>
+    <path d="M490,160 C570,160 530,160 620,160" fill="none" stroke="#30363d" stroke-width="2"/>
+    <circle r="5" fill="#f0883e"><animateMotion dur="3s" begin="1.3s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear"
+      path="M490,160 C570,160 530,160 620,160"/></circle>
+    <rect x="620" y="128" width="170" height="64" rx="10" fill="#161b22" stroke="#f0883e" stroke-width="2"/>
+    <text x="705" y="156" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e6edf3">Modelo ML</text>
+    <text x="705" y="176" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e">scikit-learn</text>
+    <path d="M490,160 C570,160 530,260 620,260" fill="none" stroke="#30363d" stroke-width="2"/>
+    <circle r="5" fill="#3fb950"><animateMotion dur="3s" begin="1.6s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear"
+      path="M490,160 C570,160 530,260 620,260"/></circle>
+    <rect x="620" y="228" width="170" height="64" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="2"/>
+    <text x="705" y="256" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e6edf3">Vector Store</text>
+    <text x="705" y="276" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e">descrições dos jogos</text>
+</svg>

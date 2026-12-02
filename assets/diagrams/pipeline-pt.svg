@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="180" viewBox="0 0 900 180" role="img" aria-label="pipeline">
+  <rect width="900" height="180" rx="16" fill="#0d1117"/>
+  <line x1="140" y1="92" x2="168" y2="92" stroke="#30363d" stroke-width="2"/><circle r="4" fill="#1f6feb"><animateMotion dur="1s" begin="0s" repeatCount="indefinite" path="M140,92 L168,92"/></circle><line x1="288" y1="92" x2="316" y2="92" stroke="#30363d" stroke-width="2"/><circle r="4" fill="#8957e5"><animateMotion dur="1s" begin="1s" repeatCount="indefinite" path="M288,92 L316,92"/></circle><line x1="436" y1="92" x2="464" y2="92" stroke="#30363d" stroke-width="2"/><circle r="4" fill="#db61a2"><animateMotion dur="1s" begin="2s" repeatCount="indefinite" path="M436,92 L464,92"/></circle><line x1="584" y1="92" x2="612" y2="92" stroke="#30363d" stroke-width="2"/><circle r="4" fill="#f0883e"><animateMotion dur="1s" begin="3s" repeatCount="indefinite" path="M584,92 L612,92"/></circle><line x1="732" y1="92" x2="760" y2="92" stroke="#30363d" stroke-width="2"/><circle r="4" fill="#d29922"><animateMotion dur="1s" begin="4s" repeatCount="indefinite" path="M732,92 L760,92"/></circle>
+  
+    <g>
+      <rect x="20" y="60" width="120" height="64" rx="10" fill="#161b22" stroke="#1f6feb" stroke-width="2"/>
+      <rect x="20" y="60" width="120" height="64" rx="10" fill="#1f6feb" opacity="0">
+        <animate attributeName="opacity" values="0;0.35;0" dur="6s" begin="0s" repeatCount="indefinite" keyTimes="0;0.08;0.2" calcMode="linear"/>
+      </rect>
+      <text x="80.0" y="90" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="700" fill="#e6edf3">Kaggle</text>
+      <text x="80.0" y="110" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e">fonte</text>
+    </g>
+    <g>
+      <rect x="168" y="60" width="120" height="64" rx="10" fill="#161b22" stroke="#8957e5" stroke-width="2"/>
+      <rect x="168" y="60" width="120" height="64" rx="10" fill="#8957e5" opacity="0">
+        <animate attributeName="opacity" values="0;0.35;0" dur="6s" begin="1s" repeatCount="indefinite" keyTimes="0;0.08;0.2" calcMode="linear"/>
+      </rect>
+      <text x="228.0" y="90" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="700" fill="#e6edf3">data/raw</text>
+      <text x="228.0" y="110" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e">imutável</text>
+    </g>
+    <g>
+      <rect x="316" y="60" width="120" height="64" rx="10" fill="#161b22" stroke="#db61a2" stroke-width="2"/>
+      <rect x="316" y="60" width="120" height="64" rx="10" fill="#db61a2" opacity="0">
+        <animate attributeName="opacity" values="0;0.35;0" dur="6s" begin="2s" repeatCount="indefinite" keyTimes="0;0.08;0.2" calcMode="linear"/>
+      </rect>
+      <text x="376.0" y="90" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="700" fill="#e6edf3">data/interim</text>
+      <text x="376.0" y="110" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e">limpo</text>
+    </g>
+    <g>
+      <rect x="464" y="60" width="120" height="64" rx="10" fill="#161b22" stroke="#f0883e" stroke-width="2"/>
+      <rect x="464" y="60" width="120" height="64" rx="10" fill="#f0883e" opacity="0">
+        <animate attributeName="opacity" values="0;0.35;0" dur="6s" begin="3s" repeatCount="indefinite" keyTimes="0;0.08;0.2" calcMode="linear"/>
+      </rect>
+      <text x="524.0" y="90" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="700" fill="#e6edf3">data/processed</text>
+      <text x="524.0" y="110" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e">features</text>
+    </g>
+    <g>
+      <rect x="612" y="60" width="120" height="64" rx="10" fill="#161b22" stroke="#d29922" stroke-width="2"/>
+      <rect x="612" y="60" width="120" height="64" rx="10" fill="#d29922" opacity="0">
+        <animate attributeName="opacity" values="0;0.35;0" dur="6s" begin="4s" repeatCount="indefinite" keyTimes="0;0.08;0.2" calcMode="linear"/>
+      </rect>
+      <text x="672.0" y="90" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="700" fill="#e6edf3">models/</text>
+      <text x="672.0" y="110" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e">treinado</text>
+    </g>
+    <g>
+      <rect x="760" y="60" width="120" height="64" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="2"/>
+      <rect x="760" y="60" width="120" height="64" rx="10" fill="#3fb950" opacity="0">
+        <animate attributeName="opacity" values="0;0.35;0" dur="6s" begin="5s" repeatCount="indefinite" keyTimes="0;0.08;0.2" calcMode="linear"/>
+      </rect>
+      <text x="820.0" y="90" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="700" fill="#e6edf3">LangChain</text>
+      <text x="820.0" y="110" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e">agente</text>
+    </g>
+  <rect x="20" y="150" width="860" height="4" rx="2" fill="#21262d"/>
+  <rect x="20" y="150" width="0" height="4" rx="2" fill="#66c0f4">
+    <animate attributeName="width" values="0;860" dur="6s" repeatCount="indefinite"/>
+  </rect>
+</svg>

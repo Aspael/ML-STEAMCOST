@@ -1,0 +1,9 @@
+[project]
+name = "steam-ml"
+version = "0.0.1"
+description = "Projeto de Machine Learning com o dataset Steam Games do Kaggle."
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 99

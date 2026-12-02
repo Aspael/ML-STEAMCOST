@@ -1,0 +1,14 @@
+kagglehub
+pandas
+numpy
+scikit-learn
+matplotlib
+seaborn
+jupyter
+loguru
+tqdm
+typer
+python-dotenv
+ruff
+langchain
+langchain-community
