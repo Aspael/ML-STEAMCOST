@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/diagrams/banner-en.svg" alt="steam_ML" width="100%"/>
+<img src="assets/diagrams/banner-en.svg" alt="Steam Game Success Predictor" width="100%"/>
 
 <a href="#english"><img src="https://img.shields.io/badge/README-English-1f6feb?style=for-the-badge" alt="English"/></a>
 <a href="#portugues"><img src="https://img.shields.io/badge/README-Portugu%C3%AAs-3fb950?style=for-the-badge" alt="Português"/></a>
@@ -284,7 +284,7 @@ copy .env.example .env            # Windows  |  cp .env.example .env
 <a id="portugues"></a>
 
 <div align="center">
-<img src="assets/diagrams/banner-pt.svg" alt="steam_ML" width="100%"/>
+<img src="assets/diagrams/banner-pt.svg" alt="Previsão de Sucesso de Jogos na Steam" width="100%"/>
 </div>
 
 # Português

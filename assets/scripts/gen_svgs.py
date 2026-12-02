@@ -8,35 +8,153 @@ FONT = "Segoe UI, Helvetica, Arial, sans-serif"
 MONO = "Consolas, Menlo, monospace"
 
 # ---------------------------------------------------------------- banner
+BANNER_TXT = {
+    "en": dict(
+        title="Steam Game Success Predictor", tsize=42,
+        sub="Will a game be well reviewed? Machine Learning + LangChain on the Steam catalog",
+        labels=["Games", "Data", "ML Model", "Prediction"],
+        verdict="Very Positive",
+    ),
+    "pt": dict(
+        title="Previsão de Sucesso de Jogos na Steam", tsize=36,
+        sub="O jogo será bem avaliado? Machine Learning + LangChain no catálogo da Steam",
+        labels=["Jogos", "Dados", "Modelo ML", "Previsão"],
+        verdict="Muito Positivo",
+    ),
+}
+
+
 def banner(lang):
-    sub = {
-        "en": "Predicting game success on Steam with Machine Learning and LangChain",
-        "pt": "Prevendo o sucesso de jogos na Steam com Machine Learning e LangChain",
-    }[lang]
-    tag = "CRISP-DM  ·  Cookiecutter Data Science  ·  Python"
-    dots = []
-    for i, (x, y, r, d) in enumerate(
-        [(70, 40, 3, 9), (150, 170, 2, 11), (240, 60, 2, 13), (680, 50, 3, 10),
-         (760, 160, 2, 8), (840, 90, 3, 12), (600, 190, 2, 9), (330, 190, 2, 10)]
-    ):
-        dots.append(
-            f'<circle cx="{x}" cy="{y}" r="{r}"><animate attributeName="cy" '
-            f'values="{y};{220 - y};{y}" dur="{d}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="opacity" values="0.2;0.8;0.2" dur="{d / 2}s" '
-            f'repeatCount="indefinite"/></circle>'
+    t = BANNER_TXT[lang]
+    W, H = 900, 300
+    cy = 205  # baseline of the story row
+
+    # background floating pixels (squares, like game pixels)
+    pixels = []
+    for x, y, s, d, c in [(40, 40, 6, 9, "#66c0f4"), (120, 250, 4, 11, "#a4d007"),
+                          (250, 30, 5, 13, "#db61a2"), (640, 40, 6, 10, "#f0883e"),
+                          (860, 60, 4, 8, "#66c0f4"), (820, 270, 5, 12, "#a4d007"),
+                          (470, 280, 4, 9, "#8957e5"), (20, 160, 5, 10, "#3fb950")]:
+        pixels.append(
+            f'<rect x="{x}" y="{y}" width="{s}" height="{s}" fill="{c}" opacity="0.4">'
+            f'<animate attributeName="y" values="{y};{y - 20};{y}" dur="{d}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="opacity" values="0.15;0.6;0.15" dur="{d / 2}s" repeatCount="indefinite"/></rect>'
         )
-    # network lines between some nodes
-    bars = []
-    for i, (h1, h2) in enumerate([(20, 45), (35, 15), (28, 52), (15, 38), (40, 22)]):
-        x = i * 14
-        bars.append(
-            f'<rect x="{x}" width="10" y="-{h1}" height="{h1}" rx="2">'
-            f'<animate attributeName="height" values="{h1};{h2};{h1}" dur="2.4s" begin="{i*0.2}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="y" values="-{h1};-{h2};-{h1}" dur="2.4s" begin="{i*0.2}s" repeatCount="indefinite"/></rect>'
+
+    # ---- 1. GAMES: gamepad + spinning coins
+    gx = 130
+    gamepad = f'''
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="2.5s" repeatCount="indefinite"/>
+      <circle cx="{gx - 42}" cy="{cy + 14}" r="24" fill="#2a475e"/>
+      <circle cx="{gx + 42}" cy="{cy + 14}" r="24" fill="#2a475e"/>
+      <rect x="{gx - 62}" y="{cy - 28}" width="124" height="52" rx="24" fill="#2a475e" stroke="#66c0f4" stroke-width="2"/>
+      <rect x="{gx - 46}" y="{cy - 6}" width="22" height="7" rx="1.5" fill="#c7d5e0"/>
+      <rect x="{gx - 38.5}" y="{cy - 13.5}" width="7" height="22" rx="1.5" fill="#c7d5e0"/>
+      <circle cx="{gx + 36}" cy="{cy - 12}" r="5" fill="#3fb950"><animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite"/></circle>
+      <circle cx="{gx + 47}" cy="{cy - 2}" r="5" fill="#db61a2"><animate attributeName="opacity" values="1;0.3;1" dur="1.6s" begin="0.4s" repeatCount="indefinite"/></circle>
+      <circle cx="{gx + 36}" cy="{cy + 8}" r="5" fill="#66c0f4"><animate attributeName="opacity" values="1;0.3;1" dur="1.6s" begin="0.8s" repeatCount="indefinite"/></circle>
+      <circle cx="{gx + 25}" cy="{cy - 2}" r="5" fill="#f0883e"><animate attributeName="opacity" values="1;0.3;1" dur="1.6s" begin="1.2s" repeatCount="indefinite"/></circle>
+      <rect x="{gx - 10}" y="{cy - 14}" width="8" height="4" rx="2" fill="#8b949e"/>
+      <rect x="{gx + 3}" y="{cy - 14}" width="8" height="4" rx="2" fill="#8b949e"/>
+    </g>'''
+    coins = []
+    for i, (dx, begin) in enumerate([(-30, 0), (5, 0.9), (35, 1.8)]):
+        coins.append(f'''
+    <g opacity="0">
+      <animate attributeName="opacity" values="0;1;0" dur="2.7s" begin="{begin}s" repeatCount="indefinite"/>
+      <ellipse cx="{gx + dx}" cy="{cy - 40}" rx="8" ry="8" fill="#f2c94c" stroke="#d29922" stroke-width="2">
+        <animate attributeName="rx" values="8;1;8" dur="0.9s" repeatCount="indefinite"/>
+        <animate attributeName="cy" values="{cy - 38};{cy - 72}" dur="2.7s" begin="{begin}s" repeatCount="indefinite"/>
+      </ellipse>
+    </g>''')
+
+    # ---- 2. DATA: database cylinder with rows lighting up + rising bits
+    dx_ = 340
+    rows = []
+    for i in range(3):
+        y = cy - 14 + i * 16
+        rows.append(
+            f'<path d="M{dx_ - 34},{y} Q{dx_},{y + 10} {dx_ + 34},{y}" fill="none" stroke="#8957e5" stroke-width="2" opacity="0.4">'
+            f'<animate attributeName="opacity" values="0.4;1;0.4" dur="1.8s" begin="{i * 0.3}s" repeatCount="indefinite"/></path>'
         )
-    # line chart that draws itself
-    pts = "0,40 20,30 40,34 60,18 80,22 100,6"
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="230" viewBox="0 0 900 230" role="img" aria-label="steam_ML">
+    bits = []
+    for i, (bx, ch) in enumerate([(-22, "1"), (0, "0"), (22, "1"), (-11, "0"), (11, "1")]):
+        b = i * 0.5
+        bits.append(
+            f'<text x="{dx_ + bx}" y="{cy - 40}" text-anchor="middle" font-family="{MONO}" font-size="12" fill="#8957e5" opacity="0">{ch}'
+            f'<animate attributeName="y" values="{cy - 36};{cy - 76}" dur="2.5s" begin="{b}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="opacity" values="0;1;0" dur="2.5s" begin="{b}s" repeatCount="indefinite"/></text>'
+        )
+    database = f'''
+    <g>
+      <rect x="{dx_ - 34}" y="{cy - 28}" width="68" height="60" fill="#1b2838" stroke="#8957e5" stroke-width="2"/>
+      <ellipse cx="{dx_}" cy="{cy + 32}" rx="34" ry="10" fill="#1b2838" stroke="#8957e5" stroke-width="2"/>
+      <rect x="{dx_ - 33}" y="{cy + 20}" width="66" height="12" fill="#1b2838"/>
+      {''.join(rows)}
+      <ellipse cx="{dx_}" cy="{cy - 28}" rx="34" ry="10" fill="#2a1f45" stroke="#8957e5" stroke-width="2"/>
+      <text x="{dx_}" y="{cy - 24}" text-anchor="middle" font-family="{MONO}" font-size="9" fill="#c7d5e0">games.csv</text>
+    </g>
+    {''.join(bits)}'''
+
+    # ---- 3. ML MODEL: small neural network with pulses travelling layer by layer
+    nx = 560
+    layers = [[-30, 0, 30], [-36, -12, 12, 36], [-15, 15]]
+    xs = [nx - 45, nx, nx + 45]
+    edges, nodes = [], []
+    for li in range(2):
+        for ya in layers[li]:
+            for yb in layers[li + 1]:
+                edges.append(
+                    f'<line x1="{xs[li]}" y1="{cy + ya}" x2="{xs[li + 1]}" y2="{cy + yb}" stroke="#f0883e" stroke-width="1" opacity="0.25">'
+                    f'<animate attributeName="opacity" values="0.15;0.7;0.15" dur="2.1s" begin="{li * 0.7}s" repeatCount="indefinite"/></line>'
+                )
+    for li, ys in enumerate(layers):
+        for y in ys:
+            nodes.append(
+                f'<circle cx="{xs[li]}" cy="{cy + y}" r="7" fill="#1b2838" stroke="#f0883e" stroke-width="2">'
+                f'<animate attributeName="fill" values="#1b2838;#f0883e;#1b2838" dur="2.1s" begin="{li * 0.7}s" repeatCount="indefinite"/></circle>'
+            )
+    network = f'<g>{"".join(edges)}{"".join(nodes)}</g>'
+
+    # ---- 4. PREDICTION: gauge with oscillating needle + verdict
+    px = 770
+    gy = cy + 18
+    gauge = f'''
+    <g>
+      <path d="M{px - 50},{gy} A50,50 0 0,1 {px + 50},{gy}" fill="none" stroke="#21262d" stroke-width="12" stroke-linecap="round"/>
+      <path d="M{px - 50},{gy} A50,50 0 0,1 {px + 50},{gy}" fill="none" stroke="url(#gauge)" stroke-width="12" stroke-linecap="round"
+            stroke-dasharray="158" stroke-dashoffset="158">
+        <animate attributeName="stroke-dashoffset" values="158;30;45;30" keyTimes="0;0.5;0.75;1" dur="4s" repeatCount="indefinite"/>
+      </path>
+      <g transform="translate({px},{gy})">
+        <line x1="0" y1="0" x2="0" y2="-40" stroke="#e6edf3" stroke-width="3" stroke-linecap="round">
+          <animateTransform attributeName="transform" type="rotate" values="-90;55;40;55" keyTimes="0;0.5;0.75;1" dur="4s" repeatCount="indefinite"/>
+        </line>
+        <circle r="6" fill="#e6edf3"/>
+      </g>
+      <text x="{px}" y="{gy - 62}" text-anchor="middle" font-family="{FONT}" font-size="13" font-weight="700" fill="#a4d007">{t["verdict"]}
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.45;0.55;1" dur="4s" repeatCount="indefinite"/>
+      </text>
+    </g>'''
+
+    # ---- flow between stations
+    flow = []
+    for i, (x1, x2, c) in enumerate([(205, 295, "#66c0f4"), (385, 500, "#8957e5"), (620, 705, "#f0883e")]):
+        flow.append(f'<line x1="{x1}" y1="{cy}" x2="{x2}" y2="{cy}" stroke="#30363d" stroke-width="2" stroke-dasharray="4 6"/>')
+        flow.append(f'<path d="M{x2 - 6},{cy - 5} L{x2},{cy} L{x2 - 6},{cy + 5}" fill="none" stroke="#30363d" stroke-width="2"/>')
+        for k in range(2):
+            flow.append(
+                f'<rect width="6" height="6" y="-3" x="-3" fill="{c}"><animateMotion dur="1.6s" begin="{i * 0.4 + k * 0.8}s" '
+                f'repeatCount="indefinite" path="M{x1},{cy} L{x2},{cy}"/></rect>'
+            )
+
+    labels = "".join(
+        f'<text x="{x}" y="{H - 18}" text-anchor="middle" font-family="{MONO}" font-size="13" fill="#8b949e">{lab}</text>'
+        for x, lab in zip([gx, dx_, nx, px], t["labels"])
+    )
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{t["title"]}">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0b1622"/>
@@ -47,40 +165,39 @@ def banner(lang):
       <stop offset="0%" stop-color="#66c0f4"><animate attributeName="stop-color" values="#66c0f4;#a4d007;#66c0f4" dur="6s" repeatCount="indefinite"/></stop>
       <stop offset="100%" stop-color="#c7d5e0"><animate attributeName="stop-color" values="#c7d5e0;#66c0f4;#c7d5e0" dur="6s" repeatCount="indefinite"/></stop>
     </linearGradient>
+    <linearGradient id="gauge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#da3633"/>
+      <stop offset="50%" stop-color="#d29922"/>
+      <stop offset="100%" stop-color="#a4d007"/>
+    </linearGradient>
     <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#fff" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#fff" stop-opacity="0.08"/>
+      <stop offset="50%" stop-color="#fff" stop-opacity="0.07"/>
       <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
-    <clipPath id="clip"><rect width="900" height="230" rx="16"/></clipPath>
+    <clipPath id="clip"><rect width="{W}" height="{H}" rx="16"/></clipPath>
   </defs>
   <g clip-path="url(#clip)">
-    <rect width="900" height="230" fill="url(#bg)"/>
-    <!-- grid -->
-    <g stroke="#66c0f4" stroke-opacity="0.06">
-      {''.join(f'<line x1="{x}" y1="0" x2="{x}" y2="230"/>' for x in range(0, 900, 45))}
-      {''.join(f'<line x1="0" y1="{y}" x2="900" y2="{y}"/>' for y in range(0, 230, 46))}
+    <rect width="{W}" height="{H}" fill="url(#bg)"/>
+    <g stroke="#66c0f4" stroke-opacity="0.05">
+      {''.join(f'<line x1="{x}" y1="0" x2="{x}" y2="{H}"/>' for x in range(0, W, 45))}
+      {''.join(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}"/>' for y in range(0, H, 45))}
     </g>
-    <!-- light sweep -->
-    <rect x="-300" y="0" width="300" height="230" fill="url(#shine)">
-      <animate attributeName="x" values="-300;900" dur="5s" repeatCount="indefinite"/>
+    <rect x="-300" y="0" width="300" height="{H}" fill="url(#shine)">
+      <animate attributeName="x" values="-300;{W}" dur="5s" repeatCount="indefinite"/>
     </rect>
-    <g fill="#66c0f4">{''.join(dots)}</g>
-    <g transform="translate(60,165)" fill="#a4d007" opacity="0.85">{''.join(bars)}</g>
-    <g transform="translate(750,140)">
-      <polyline points="{pts}" fill="none" stroke="#66c0f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
-                stroke-dasharray="140" stroke-dashoffset="140">
-        <animate attributeName="stroke-dashoffset" values="140;0;0;140" keyTimes="0;0.4;0.8;1" dur="4s" repeatCount="indefinite"/>
-      </polyline>
-      <circle r="4" fill="#a4d007"><animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;1;1;0" keyTimes="0;0.4;0.8;1" calcMode="linear" path="M0,40 L20,30 L40,34 L60,18 L80,22 L100,6"/></circle>
-    </g>
-    <text x="450" y="108" text-anchor="middle" font-family="{FONT}" font-size="60" font-weight="700" fill="url(#txt)">steam_ML</text>
-    <text x="450" y="150" text-anchor="middle" font-family="{FONT}" font-size="18" fill="#c7d5e0" opacity="0">{sub}
+    {''.join(pixels)}
+    <text x="{W / 2}" y="62" text-anchor="middle" font-family="{FONT}" font-size="{t["tsize"]}" font-weight="700" fill="url(#txt)">{t["title"]}</text>
+    <text x="{W / 2}" y="96" text-anchor="middle" font-family="{FONT}" font-size="16" fill="#c7d5e0" opacity="0">{t["sub"]}
       <animate attributeName="opacity" from="0" to="1" begin="0.4s" dur="1.2s" fill="freeze"/>
     </text>
-    <text x="450" y="185" text-anchor="middle" font-family="{MONO}" font-size="13" fill="#66c0f4" opacity="0">{tag}
-      <animate attributeName="opacity" from="0" to="0.9" begin="1.2s" dur="1.2s" fill="freeze"/>
-    </text>
+    {''.join(flow)}
+    {gamepad}
+    {''.join(coins)}
+    {database}
+    {network}
+    {gauge}
+    {labels}
   </g>
 </svg>
 '''
