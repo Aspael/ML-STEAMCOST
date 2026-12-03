@@ -31,6 +31,7 @@
 
 - [Problem and Solution](#en-problem)
 - [CRISP-DM Methodology](#en-crisp)
+- [Exploration Insights](#en-insights)
 - [Data Pipeline](#en-pipeline)
 - [LangChain in the Project](#en-langchain)
 - [Project Organization (Cookiecutter Data Science)](#en-structure)
@@ -119,7 +120,7 @@ flowchart LR
 | **Source** | [Steam Games Dataset (Kaggle)](https://www.kaggle.com/), `data/raw/games.csv` / `games.json` |
 | **Key variables** | `Price`, `Genres`, `Tags`, `Categories`, `Supported languages`, `Windows/Mac/Linux`, `Release date`, `Positive`, `Negative`, `Estimated owners`, `Metacritic score` |
 | **Activities** | EDA, distributions, correlations, missing values, outliers, data quality. |
-| **Deliverable** | `notebooks/1.0-*-initial-exploration.ipynb` + figures in `reports/figures/` |
+| **Deliverable** | [`notebooks/exploracao.ipynb`](notebooks/exploracao.ipynb) + insights in [`docs/insights-exploracao.md`](docs/insights-exploracao.md) |
 
 </details>
 
@@ -171,6 +172,24 @@ flowchart LR
 | **Documentation** | `docs/` + this README. |
 
 </details>
+
+<a id="en-insights"></a>
+
+## Exploration Insights
+
+Findings from [`notebooks/exploracao.ipynb`](notebooks/exploracao.ipynb) on `data/raw/games.csv` (**125,855 games, 40 columns**).
+Full write-up with numbers and the cleaning to-do list: [`docs/insights-exploracao.md`](docs/insights-exploracao.md) (in Portuguese).
+
+| Topic | What we learned |
+|---|---|
+| **File structure** | The CSV header has 39 names for 40 fields: `Discount` and `DLC count` are merged into `DiscountDLC count`. Reading it as-is shifts every later column. |
+| **Duplicates** | No repeated `AppID` (it is a reliable key). 2,218 rows share a `Name`, mostly different games or editions, so we don't deduplicate by name. |
+| **Missing values** | `Movies` is 100% empty and `Score rank` is 99.97% empty. Many gaps are disguised: `[]` lists, `0` meaning "no score" (`User score` 99.97%, `Metacritic score` 96.6%) and the `0 - 0` owners range (19.5%). |
+| **Types** | `Estimated owners` is a text range; languages are Python lists stored as text; genres, tags and categories are comma-separated. |
+| **Outliers** | Most numeric columns are mostly zeros with a long right tail (playtime up to ~6.5 years, Peak CCU over 1M). With so many zeros the IQR is 0, so limits must be computed on values > 0. Extremes are real hits, so we transform (log) instead of removing them. |
+| **Target** | 34% of games have no reviews. 56,662 have 10+ reviews; among them the median share of positive reviews is 81%. |
+| **Anomalies** | 8,424 names look like demos, playtests or betas; 2,494 games have recommendations but no reviews; 692 developers have more than one spelling. |
+| **Data leakage** | Owners, Peak CCU, reviews, recommendations, playtime and scores only exist after launch and can't be model inputs. |
 
 <a id="en-pipeline"></a>
 
@@ -293,6 +312,7 @@ copy .env.example .env            # Windows  |  cp .env.example .env
 
 - [Problema e Solução](#pt-problema)
 - [Metodologia CRISP-DM](#pt-crisp)
+- [Insights da Exploração](#pt-insights)
 - [Pipeline de Dados](#pt-pipeline)
 - [LangChain no Projeto](#pt-langchain)
 - [Organização do Projeto (Cookiecutter Data Science)](#pt-estrutura)
@@ -381,7 +401,7 @@ flowchart LR
 | **Fonte** | [Steam Games Dataset (Kaggle)](https://www.kaggle.com/), `data/raw/games.csv` / `games.json` |
 | **Variáveis-chave** | `Price`, `Genres`, `Tags`, `Categories`, `Supported languages`, `Windows/Mac/Linux`, `Release date`, `Positive`, `Negative`, `Estimated owners`, `Metacritic score` |
 | **Atividades** | EDA, distribuições, correlações, valores ausentes, outliers, qualidade dos dados. |
-| **Entregável** | `notebooks/1.0-*-exploracao-inicial.ipynb` + figuras em `reports/figures/` |
+| **Entregável** | [`notebooks/exploracao.ipynb`](notebooks/exploracao.ipynb) + insights em [`docs/insights-exploracao.md`](docs/insights-exploracao.md) |
 
 </details>
 
@@ -433,6 +453,24 @@ flowchart LR
 | **Documentação** | `docs/` + este README. |
 
 </details>
+
+<a id="pt-insights"></a>
+
+## Insights da Exploração
+
+Achados do notebook [`notebooks/exploracao.ipynb`](notebooks/exploracao.ipynb) sobre `data/raw/games.csv` (**125.855 jogos, 40 colunas**).
+Documento completo, com números e a lista de tarefas para a limpeza: [`docs/insights-exploracao.md`](docs/insights-exploracao.md).
+
+| Tema | O que aprendemos |
+|---|---|
+| **Estrutura do arquivo** | O cabeçalho do CSV tem 39 nomes para 40 campos: `Discount` e `DLC count` vieram juntos em `DiscountDLC count`. Lido do jeito normal, todas as colunas seguintes ficam deslocadas. |
+| **Duplicatas** | Nenhum `AppID` repetido (é uma chave confiável). 2.218 linhas repetem `Name`, quase sempre jogos ou edições diferentes, então não deduplicamos por nome. |
+| **Valores nulos** | `Movies` está 100% vazia e `Score rank` 99,97%. Muitos ausentes são disfarçados: listas `[]`, `0` significando "sem nota" (`User score` 99,97%, `Metacritic score` 96,6%) e a faixa de donos `0 - 0` (19,5%). |
+| **Tipos** | `Estimated owners` é uma faixa em texto; idiomas são listas Python guardadas como texto; gêneros, tags e categorias vêm separados por vírgula. |
+| **Outliers** | A maioria das colunas numéricas é quase toda zero, com cauda longa à direita (playtime de até ~6,5 anos, Peak CCU acima de 1 milhão). Com tantos zeros o IQR é 0, então os limites devem ser calculados só nos valores > 0. Os extremos são jogos reais de sucesso, por isso transformamos (log) em vez de remover. |
+| **Alvo** | 34% dos jogos não têm reviews. 56.662 têm 10 ou mais; entre eles, a mediana da proporção de reviews positivas é 81%. |
+| **Anomalias** | 8.424 nomes parecem demos, playtests ou betas; 2.494 jogos têm recomendações mas nenhuma review; 692 desenvolvedores aparecem com mais de uma grafia. |
+| **Data leakage** | Donos, Peak CCU, reviews, recomendações, playtime e notas só existem depois do lançamento e não podem entrar no modelo. |
 
 <a id="pt-pipeline"></a>
 
