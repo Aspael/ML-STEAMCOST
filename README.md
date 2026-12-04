@@ -117,7 +117,7 @@ flowchart LR
 
 | | |
 |---|---|
-| **Source** | [Steam Games Dataset (Kaggle)](https://www.kaggle.com/), `data/raw/games.csv` / `games.json` |
+| **Source** | [Steam Games Dataset (Kaggle)](https://www.kaggle.com/datasets/fronkongames/steam-games-dataset), `data/raw/games.csv` / `games.json` |
 | **Key variables** | `Price`, `Genres`, `Tags`, `Categories`, `Supported languages`, `Windows/Mac/Linux`, `Release date`, `Positive`, `Negative`, `Estimated owners`, `Metacritic score` |
 | **Activities** | EDA, distributions, correlations, missing values, outliers, data quality. |
 | **Deliverable** | [`notebooks/exploracao.ipynb`](notebooks/exploracao.ipynb) + insights in [`docs/insights-exploracao.md`](docs/insights-exploracao.md) |
@@ -278,6 +278,30 @@ pip install -r requirements.txt   # or: make requirements
 copy .env.example .env            # Windows  |  cp .env.example .env
 ```
 
+### Download the data
+
+The `data/` folder is **not versioned** (the files are hundreds of MB; see `.gitignore`).
+Only the empty folder structure is in the repository. Download the dataset before running the notebooks:
+
+**Dataset:** [Steam Games Dataset, by Martin Bustos (Kaggle, MIT license)](https://www.kaggle.com/datasets/fronkongames/steam-games-dataset)
+
+**Option 1: manual.** Download the zip from the link above and extract `games.csv` (and optionally `games.json`) into `data/raw/`.
+
+**Option 2: kagglehub.** Requires `KAGGLE_USERNAME` and `KAGGLE_KEY` in `.env` (or a logged-in Kaggle account).
+
+```bash
+python -c "import kagglehub, shutil; shutil.copytree(kagglehub.dataset_download('fronkongames/steam-games-dataset'), 'data/raw', dirs_exist_ok=True)"
+```
+
+Then run the notebooks in order to rebuild the processed data:
+
+| # | Notebook | Reads | Writes |
+|---|---|---|---|
+| 1 | [`exploracao.ipynb`](notebooks/exploracao.ipynb) | `data/raw/games.csv` | nothing (exploration only) |
+| 2 | [`preprocessamento.ipynb`](notebooks/preprocessamento.ipynb) | `data/raw/games.csv` | `data/processed/games_limpo.csv`, `games_modelo.csv`, `games_modelo_meta.json` |
+
+> The dataset is updated on Kaggle over time. This project used the version with **125,855 games**; newer versions may give slightly different numbers.
+
 <a id="en-stack"></a>
 
 ## Tech Stack
@@ -398,7 +422,7 @@ flowchart LR
 
 | | |
 |---|---|
-| **Fonte** | [Steam Games Dataset (Kaggle)](https://www.kaggle.com/), `data/raw/games.csv` / `games.json` |
+| **Fonte** | [Steam Games Dataset (Kaggle)](https://www.kaggle.com/datasets/fronkongames/steam-games-dataset), `data/raw/games.csv` / `games.json` |
 | **Variáveis-chave** | `Price`, `Genres`, `Tags`, `Categories`, `Supported languages`, `Windows/Mac/Linux`, `Release date`, `Positive`, `Negative`, `Estimated owners`, `Metacritic score` |
 | **Atividades** | EDA, distribuições, correlações, valores ausentes, outliers, qualidade dos dados. |
 | **Entregável** | [`notebooks/exploracao.ipynb`](notebooks/exploracao.ipynb) + insights em [`docs/insights-exploracao.md`](docs/insights-exploracao.md) |
@@ -558,6 +582,30 @@ pip install -r requirements.txt   # ou: make requirements
 # 4. Variáveis de ambiente (Kaggle e chave do LLM)
 copy .env.example .env            # Windows  |  cp .env.example .env
 ```
+
+### Baixar os dados
+
+A pasta `data/` **não é versionada**: os arquivos têm centenas de MB (veja o `.gitignore`).
+No repositório fica só a estrutura de pastas vazia. Baixe o dataset antes de rodar os notebooks:
+
+**Dataset:** [Steam Games Dataset, de Martin Bustos (Kaggle, licença MIT)](https://www.kaggle.com/datasets/fronkongames/steam-games-dataset)
+
+**Opção 1, manual:** baixe o zip pelo link acima e extraia o `games.csv` (e, se quiser, o `games.json`) em `data/raw/`.
+
+**Opção 2, kagglehub:** precisa de `KAGGLE_USERNAME` e `KAGGLE_KEY` no `.env` (ou de uma conta Kaggle logada).
+
+```bash
+python -c "import kagglehub, shutil; shutil.copytree(kagglehub.dataset_download('fronkongames/steam-games-dataset'), 'data/raw', dirs_exist_ok=True)"
+```
+
+Depois rode os notebooks nesta ordem para gerar os dados processados:
+
+| # | Notebook | Lê | Gera |
+|---|---|---|---|
+| 1 | [`exploracao.ipynb`](notebooks/exploracao.ipynb) | `data/raw/games.csv` | nada (só exploração) |
+| 2 | [`preprocessamento.ipynb`](notebooks/preprocessamento.ipynb) | `data/raw/games.csv` | `data/processed/games_limpo.csv`, `games_modelo.csv`, `games_modelo_meta.json` |
+
+> O dataset é atualizado no Kaggle com o tempo. Este projeto usou a versão com **125.855 jogos**; versões mais novas podem dar números um pouco diferentes.
 
 <a id="pt-stack"></a>
 
