@@ -33,6 +33,7 @@
 - [CRISP-DM Methodology](#en-crisp)
 - [Exploration Insights](#en-insights)
 - [Data Pipeline](#en-pipeline)
+- [Architecture: how each stage works](#en-architecture)
 - [LangChain in the Project](#en-langchain)
 - [Project Organization (Cookiecutter Data Science)](#en-structure)
 - [Getting Started](#en-start)
@@ -145,7 +146,7 @@ flowchart LR
 | **Candidate models** | Random Forest, Gradient Boosting (scikit-learn) |
 | **Validation** | Stratified train/test split + *k-fold* cross-validation |
 | **Tuning** | `GridSearchCV` / `RandomizedSearchCV` |
-| **Outputs** | Serialized models in `models/` |
+| **Outputs** | Candidates in `src/models/`, champion in `src/models/modelo_campeao/` |
 
 </details>
 
@@ -199,6 +200,143 @@ Full write-up with numbers and the cleaning to-do list: [`docs/insights-explorac
 <img src="assets/diagrams/pipeline-en.svg" alt="Animated data pipeline" width="100%"/>
 </div>
 
+<a id="en-architecture"></a>
+
+## Architecture: how each stage works
+
+The project has two parts. **Notebooks** (`notebooks/`) explore and prepare the data. **Scripts** (`src/`)
+train, tune, select and evaluate the model. Each stage reads the previous stage's file and writes a new one,
+so any stage can be rerun on its own.
+
+```mermaid
+flowchart TD
+    RAW[("data/raw/games.csv<br/>125,855 games")] --> EXP["1. exploracao.ipynb<br/>EDA, no output"]
+    RAW --> PRE["2. preprocessamento.ipynb<br/>cleaning + target"]
+    PRE --> INT[("data/interim/<br/>games_preprocessado.csv")]
+    INT --> FE["3. feature_engineering.ipynb<br/>145 features"]
+    FE --> FEAT[("data/processed/<br/>games_features.csv + meta.json")]
+    FEAT --> DIV["4. divisao_treino_teste.ipynb<br/>stratified 80/20"]
+    DIV --> TR[("treino.csv<br/>44,615 games")]
+    DIV --> TE[("teste.csv<br/>11,154 games")]
+    TR --> TRAIN["5. src/training/train.py<br/>base models"]
+    TRAIN --> BASE[("base_*.joblib")]
+    BASE --> OPT["6. src/otimization/optimize.py<br/>Grid/RandomizedSearchCV"]
+    OPT --> OTM[("otimizado_*.joblib")]
+    OPT -->|"runs automatically"| SEL["7. src/selection/select_model.py<br/>cross-validation, ROC AUC"]
+    BASE --> SEL
+    OTM --> SEL
+    SEL --> CAMP[("modelo_campeao/<br/>modelocampeaoN.joblib")]
+    CAMP --> EVAL["8. src/evaluate/evaluate.py<br/>predict only"]
+    TE --> EVAL
+    EVAL --> REP[("reports/metricas_teste.csv")]
+
+    style CAMP fill:#3fb950,color:#fff
+    style TE fill:#d29922,color:#fff
+```
+
+| # | Stage | CRISP-DM | Reads | Writes |
+|---|---|---|---|---|
+| 1 | `notebooks/exploracao.ipynb` | Data Understanding | `data/raw/games.csv` | nothing (findings in `docs/insights-exploracao.md`) |
+| 2 | `notebooks/preprocessamento.ipynb` | Preparation (cleaning) | `data/raw/games.csv` | `data/processed/games_limpo.csv`, `data/interim/games_preprocessado.csv` |
+| 3 | `notebooks/feature_engineering.ipynb` | Preparation (features) | `games_preprocessado.csv` | `games_features.csv`, `games_features_meta.json` |
+| 4 | `notebooks/divisao_treino_teste.ipynb` | Preparation → Modeling | `games_features.csv` | `treino.csv`, `teste.csv` |
+| 5 | `src/training/train.py` | Modeling | `treino.csv` | `data/processed/base_<model>.joblib` |
+| 6 | `src/otimization/optimize.py` | Modeling (tuning) | `treino.csv`, `base_*.joblib` | `src/models/otimizado_<model>.joblib`, `reports/otimizacao/<model>_cv.csv` |
+| 7 | `src/selection/select_model.py` | Modeling (selection) | `treino.csv`, all candidates | `src/models/modelo_campeao/modelocampeaoN.joblib`, `reports/selecao_modelos.csv` |
+| 8 | `src/evaluate/evaluate.py` | Evaluation | `teste.csv`, champion | `reports/metricas_teste.csv` |
+
+<details>
+<summary><b>1. Exploration</b>: understand the raw data</summary>
+
+Reads the raw CSV and looks at structure, duplicates, nulls (including disguised ones such as `[]` and `0`), types,
+outliers and the target distribution. It changes nothing: everything it finds becomes a to-do item for preprocessing.
+
+</details>
+
+<details>
+<summary><b>2. Preprocessing</b>: clean, filter and create the target</summary>
+
+- Fixes the header (`Discount` and `DLC count` came merged) and renames columns to `snake_case`.
+- Drops columns with no information (`movies`, `score_rank`, `user_score`, ...).
+- Turns disguised gaps into `NaN`, converts dates, owner ranges and language/genre/tag lists.
+- Normalizes developer and publisher names (different spellings of the same company).
+- Computes developer/publisher experience on the **full** catalog, before filtering.
+- Filters: missing name, demos/playtests/betas, software-only genres and games with **fewer than 10 reviews**
+  (125,855 → 55,769 games).
+- Creates the target: `positive_ratio = positive / (positive + negative)` and `bem_avaliado = positive_ratio >= 0.8`.
+
+</details>
+
+<details>
+<summary><b>3. Feature engineering</b>: build the model inputs</summary>
+
+Builds **145 numeric features** known *before* launch: price, release date, platforms, languages, store page,
+company experience, and multi-hot genres, categories and the top 50 tags. Everything that only exists after
+launch (owners, reviews, playtime, Metacritic, CCU) is left out to avoid **data leakage**. The feature list and
+targets are saved in `games_features_meta.json`, which every script reads.
+
+</details>
+
+<details>
+<summary><b>4. Train/test split</b>: hold data aside</summary>
+
+Stratified 80/20 split by `bem_avaliado` (53.6% positive in both). Nothing is fitted here: scaling happens inside
+each model's `Pipeline`. From here on, `teste.csv` is used **only** in the final evaluation.
+
+</details>
+
+<details>
+<summary><b>5. Training</b>: base models</summary>
+
+Fits three `Pipeline`s with default parameters on the training set: Logistic Regression (with `StandardScaler`),
+Random Forest and `HistGradientBoostingClassifier`. They are the baseline that tuning has to beat.
+
+</details>
+
+<details>
+<summary><b>6. Tuning</b>: search for better hyperparameters</summary>
+
+For each model: `GridSearchCV` (logistic regression) or `RandomizedSearchCV` (random forest and boosting),
+3 stratified folds, `roc_auc` metric. It saves the best estimator as `otimizado_<model>.joblib` and the full results
+in `reports/otimizacao/`. At the end it **runs the selection automatically**. You can tune only some models:
+`python src/otimization/optimize.py regressao_logistica`.
+
+</details>
+
+<details>
+<summary><b>7. Selection</b>: choose the champion</summary>
+
+Compares every candidate (base, tuned and the current champion) with the same cross-validation on the
+**training set only**, and the best ROC AUC wins. The winner is copied to `src/models/modelo_campeao/modelocampeaoN.joblib`:
+
+- `N` is the version: each new champion gets the next number (`modelocampeao1`, `modelocampeao2`, ...).
+- The folder holds **only one** champion. The previous one is moved to `src/models/`.
+- If the current champion stays the best (ties included), nothing changes.
+
+</details>
+
+<details>
+<summary><b>8. Evaluation</b>: final test</summary>
+
+Loads the champion and only calls `predict` on `teste.csv` (no fit). It prints the classification report and
+compares with the other models as reference only: the choice was already made without looking at the test set.
+
+</details>
+
+**Using the champion model:**
+
+```python
+import joblib
+import pandas as pd
+
+salvo = joblib.load("src/models/modelo_campeao/modelocampeao1.joblib")
+dados = pd.read_csv("data/processed/teste.csv")
+prob = salvo["modelo"].predict_proba(dados[salvo["features"]])[:, 1]   # chance of being well reviewed
+```
+
+The `.joblib` file is a dictionary: `modelo` (full fitted pipeline), `features`, `alvo`, `origem` (which candidate won),
+`versao`, `cv_selecao` (cross-validation metrics) and `promovido_em`. It is also attached to the GitHub releases.
+
 <a id="en-langchain"></a>
 
 ## LangChain in the Project
@@ -246,14 +384,20 @@ steam_ML/
 │   ├── processed      <- Final datasets for modeling            (CRISP-DM 3)
 │   └── raw            <- Original, immutable data (Kaggle)      (CRISP-DM 2)
 ├── docs               <- Documentation and problem definition   (CRISP-DM 1)
-├── models             <- Trained and serialized models          (CRISP-DM 4)
-├── notebooks          <- Notebooks: `number-initials-description` (CRISP-DM 2-5)
-│                         e.g. `1.0-gc-initial-exploration`
+├── notebooks          <- Exploration, preprocessing, features, split (CRISP-DM 2-3)
 ├── pyproject.toml     <- Project and tooling configuration (ruff)
 ├── references         <- Data dictionaries and supporting material
 ├── reports            <- Generated reports (HTML, PDF...)       (CRISP-DM 5)
-│   └── figures        <- Charts used in the reports
-└── requirements.txt   <- Environment dependencies
+│   ├── figures        <- Charts used in the reports
+│   └── otimizacao     <- Hyperparameter search results
+├── requirements.txt   <- Environment dependencies
+└── src
+    ├── training       <- train.py: base models                  (CRISP-DM 4)
+    ├── otimization    <- optimize.py: hyperparameter tuning     (CRISP-DM 4)
+    ├── selection      <- select_model.py: picks the champion    (CRISP-DM 4)
+    ├── evaluate       <- evaluate.py: final test                (CRISP-DM 5)
+    └── models         <- otimizado_*.joblib and previous champions
+        └── modelo_campeao <- current champion: modelocampeaoN.joblib
 ```
 
 > **Golden rule:** `data/raw` is never edited. Every transformation writes new files to `interim/` or `processed/`.
@@ -302,6 +446,14 @@ Then run the notebooks in order to rebuild the processed data:
 | 3 | [`feature_engineering.ipynb`](notebooks/feature_engineering.ipynb) | `data/interim/games_preprocessado.csv` | `data/processed/games_features.csv`, `games_features_meta.json` |
 | 4 | [`divisao_treino_teste.ipynb`](notebooks/divisao_treino_teste.ipynb) | `data/processed/games_features.csv` | `data/processed/treino.csv`, `teste.csv` |
 
+Then train, tune (selection runs at the end) and evaluate:
+
+```bash
+.venv/Scripts/python src/training/train.py
+.venv/Scripts/python src/otimization/optimize.py
+.venv/Scripts/python src/evaluate/evaluate.py
+```
+
 > The dataset is updated on Kaggle over time. This project used the version with **125,855 games**; newer versions may give slightly different numbers.
 
 <a id="en-stack"></a>
@@ -340,6 +492,7 @@ Then run the notebooks in order to rebuild the processed data:
 - [Metodologia CRISP-DM](#pt-crisp)
 - [Insights da Exploração](#pt-insights)
 - [Pipeline de Dados](#pt-pipeline)
+- [Arquitetura: como cada etapa funciona](#pt-arquitetura)
 - [LangChain no Projeto](#pt-langchain)
 - [Organização do Projeto (Cookiecutter Data Science)](#pt-estrutura)
 - [Como Começar](#pt-comecar)
@@ -452,7 +605,7 @@ flowchart LR
 | **Modelos candidatos** | Random Forest, Gradient Boosting (scikit-learn) |
 | **Validação** | Train/test split estratificado + validação cruzada *k-fold* |
 | **Ajuste** | `GridSearchCV` / `RandomizedSearchCV` |
-| **Saídas** | Modelos serializados em `models/` |
+| **Saídas** | Candidatos em `src/models/`, campeão em `src/models/modelo_campeao/` |
 
 </details>
 
@@ -506,6 +659,143 @@ Documento completo, com números e a lista de tarefas para a limpeza: [`docs/ins
 <img src="assets/diagrams/pipeline-pt.svg" alt="Pipeline de dados animado" width="100%"/>
 </div>
 
+<a id="pt-arquitetura"></a>
+
+## Arquitetura: como cada etapa funciona
+
+O projeto tem duas partes. Os **notebooks** (`notebooks/`) exploram e preparam os dados. Os **scripts** (`src/`)
+treinam, otimizam, selecionam e avaliam o modelo. Cada etapa lê o arquivo da anterior e grava um novo,
+então dá para rodar qualquer etapa de novo sem refazer as outras.
+
+```mermaid
+flowchart TD
+    RAW[("data/raw/games.csv<br/>125.855 jogos")] --> EXP["1. exploracao.ipynb<br/>EDA, não grava nada"]
+    RAW --> PRE["2. preprocessamento.ipynb<br/>limpeza + alvo"]
+    PRE --> INT[("data/interim/<br/>games_preprocessado.csv")]
+    INT --> FE["3. feature_engineering.ipynb<br/>145 variáveis"]
+    FE --> FEAT[("data/processed/<br/>games_features.csv + meta.json")]
+    FEAT --> DIV["4. divisao_treino_teste.ipynb<br/>80/20 estratificado"]
+    DIV --> TR[("treino.csv<br/>44.615 jogos")]
+    DIV --> TE[("teste.csv<br/>11.154 jogos")]
+    TR --> TRAIN["5. src/training/train.py<br/>modelos base"]
+    TRAIN --> BASE[("base_*.joblib")]
+    BASE --> OPT["6. src/otimization/optimize.py<br/>Grid/RandomizedSearchCV"]
+    OPT --> OTM[("otimizado_*.joblib")]
+    OPT -->|"roda sozinho"| SEL["7. src/selection/select_model.py<br/>validação cruzada, ROC AUC"]
+    BASE --> SEL
+    OTM --> SEL
+    SEL --> CAMP[("modelo_campeao/<br/>modelocampeaoN.joblib")]
+    CAMP --> EVAL["8. src/evaluate/evaluate.py<br/>só predict"]
+    TE --> EVAL
+    EVAL --> REP[("reports/metricas_teste.csv")]
+
+    style CAMP fill:#3fb950,color:#fff
+    style TE fill:#d29922,color:#fff
+```
+
+| # | Etapa | CRISP-DM | Lê | Gera |
+|---|---|---|---|---|
+| 1 | `notebooks/exploracao.ipynb` | Entendimento dos Dados | `data/raw/games.csv` | nada (achados em `docs/insights-exploracao.md`) |
+| 2 | `notebooks/preprocessamento.ipynb` | Preparação (limpeza) | `data/raw/games.csv` | `data/processed/games_limpo.csv`, `data/interim/games_preprocessado.csv` |
+| 3 | `notebooks/feature_engineering.ipynb` | Preparação (variáveis) | `games_preprocessado.csv` | `games_features.csv`, `games_features_meta.json` |
+| 4 | `notebooks/divisao_treino_teste.ipynb` | Preparação → Modelagem | `games_features.csv` | `treino.csv`, `teste.csv` |
+| 5 | `src/training/train.py` | Modelagem | `treino.csv` | `data/processed/base_<modelo>.joblib` |
+| 6 | `src/otimization/optimize.py` | Modelagem (ajuste) | `treino.csv`, `base_*.joblib` | `src/models/otimizado_<modelo>.joblib`, `reports/otimizacao/<modelo>_cv.csv` |
+| 7 | `src/selection/select_model.py` | Modelagem (seleção) | `treino.csv`, todos os candidatos | `src/models/modelo_campeao/modelocampeaoN.joblib`, `reports/selecao_modelos.csv` |
+| 8 | `src/evaluate/evaluate.py` | Avaliação | `teste.csv`, campeão | `reports/metricas_teste.csv` |
+
+<details>
+<summary><b>1. Exploração</b>: entender os dados brutos</summary>
+
+Lê o CSV bruto e analisa estrutura, duplicatas, nulos (inclusive os disfarçados, como `[]` e `0`), tipos,
+outliers e a distribuição do alvo. Não altera nada: tudo o que encontra vira tarefa para o pré-processamento.
+
+</details>
+
+<details>
+<summary><b>2. Pré-processamento</b>: limpar, filtrar e criar o alvo</summary>
+
+- Corrige o cabeçalho (`Discount` e `DLC count` vinham juntos) e passa os nomes para `snake_case`.
+- Remove colunas sem informação (`movies`, `score_rank`, `user_score`...).
+- Transforma ausentes disfarçados em `NaN` e converte datas, faixas de donos e listas de idiomas, gêneros e tags.
+- Padroniza nomes de desenvolvedores e publicadoras (grafias diferentes da mesma empresa).
+- Calcula a experiência do desenvolvedor/publicadora sobre o catálogo **inteiro**, antes de filtrar.
+- Filtros: nome ausente, demos/playtests/betas, jogos só com gêneros de software e jogos com **menos de 10 reviews**
+  (125.855 → 55.769 jogos).
+- Cria o alvo: `positive_ratio = positive / (positive + negative)` e `bem_avaliado = positive_ratio >= 0,8`.
+
+</details>
+
+<details>
+<summary><b>3. Engenharia de variáveis</b>: montar as entradas do modelo</summary>
+
+Cria **145 variáveis numéricas** conhecidas *antes* do lançamento: preço, data de lançamento, plataformas, idiomas,
+página da loja, experiência da empresa e multi-hot de gêneros, categorias e das 50 tags mais comuns. Tudo o que só
+existe depois do lançamento (donos, reviews, playtime, Metacritic, CCU) fica de fora para evitar **data leakage**.
+A lista de variáveis e os alvos ficam em `games_features_meta.json`, que todos os scripts leem.
+
+</details>
+
+<details>
+<summary><b>4. Divisão treino/teste</b>: separar dados para a prova final</summary>
+
+Divisão 80/20 estratificada por `bem_avaliado` (53,6% positivos nos dois conjuntos). Nada é ajustado aqui: a escala
+fica dentro do `Pipeline` de cada modelo. Daqui em diante o `teste.csv` só é usado na avaliação final.
+
+</details>
+
+<details>
+<summary><b>5. Treinamento</b>: modelos base</summary>
+
+Faz o fit de três `Pipeline`s com parâmetros padrão no treino: Regressão Logística (com `StandardScaler`),
+Random Forest e `HistGradientBoostingClassifier`. Eles são a referência que a otimização precisa superar.
+
+</details>
+
+<details>
+<summary><b>6. Otimização</b>: procurar hiperparâmetros melhores</summary>
+
+Para cada modelo: `GridSearchCV` (regressão logística) ou `RandomizedSearchCV` (random forest e boosting),
+3 folds estratificados, métrica `roc_auc`. Salva o melhor estimador como `otimizado_<modelo>.joblib` e os resultados
+completos em `reports/otimizacao/`. No fim, **roda a seleção automaticamente**. Dá para otimizar só alguns modelos:
+`python src/otimization/optimize.py regressao_logistica`.
+
+</details>
+
+<details>
+<summary><b>7. Seleção</b>: escolher o campeão</summary>
+
+Compara todos os candidatos (base, otimizados e o campeão atual) com a mesma validação cruzada, **só no treino**,
+e vence o maior ROC AUC. O vencedor é copiado para `src/models/modelo_campeao/modelocampeaoN.joblib`:
+
+- `N` é a versão: cada novo campeão recebe o próximo número (`modelocampeao1`, `modelocampeao2`...).
+- A pasta guarda **só um** campeão. O anterior é movido para `src/models/`.
+- Se o campeão atual continuar o melhor (inclusive em empate), nada muda.
+
+</details>
+
+<details>
+<summary><b>8. Avaliação</b>: prova final</summary>
+
+Carrega o campeão e só faz `predict` no `teste.csv` (nenhum fit). Mostra o relatório de classificação e compara com
+os outros modelos apenas como referência: a escolha já foi feita sem olhar o teste.
+
+</details>
+
+**Como usar o modelo campeão:**
+
+```python
+import joblib
+import pandas as pd
+
+salvo = joblib.load("src/models/modelo_campeao/modelocampeao1.joblib")
+dados = pd.read_csv("data/processed/teste.csv")
+prob = salvo["modelo"].predict_proba(dados[salvo["features"]])[:, 1]   # chance de ser bem avaliado
+```
+
+O `.joblib` é um dicionário: `modelo` (pipeline completo já treinado), `features`, `alvo`, `origem` (qual candidato
+venceu), `versao`, `cv_selecao` (métricas da validação cruzada) e `promovido_em`. Ele também fica anexado nas releases do GitHub.
+
 <a id="pt-langchain"></a>
 
 ## LangChain no Projeto
@@ -553,14 +843,20 @@ steam_ML/
 │   ├── processed      <- Datasets finais para modelagem         (CRISP-DM 3)
 │   └── raw            <- Dados originais e imutáveis (Kaggle)   (CRISP-DM 2)
 ├── docs               <- Documentação e definição do problema   (CRISP-DM 1)
-├── models             <- Modelos treinados e serializados       (CRISP-DM 4)
-├── notebooks          <- Notebooks: `número-iniciais-descrição` (CRISP-DM 2-5)
-│                         ex.: `1.0-gc-exploracao-inicial`
+├── notebooks          <- Exploração, limpeza, variáveis, divisão (CRISP-DM 2-3)
 ├── pyproject.toml     <- Configuração do projeto e ferramentas (ruff)
 ├── references         <- Dicionários de dados e materiais de apoio
 ├── reports            <- Relatórios gerados (HTML, PDF...)      (CRISP-DM 5)
-│   └── figures        <- Gráficos usados nos relatórios
-└── requirements.txt   <- Dependências do ambiente
+│   ├── figures        <- Gráficos usados nos relatórios
+│   └── otimizacao     <- Resultados da busca de hiperparâmetros
+├── requirements.txt   <- Dependências do ambiente
+└── src
+    ├── training       <- train.py: modelos base                 (CRISP-DM 4)
+    ├── otimization    <- optimize.py: ajuste de hiperparâmetros (CRISP-DM 4)
+    ├── selection      <- select_model.py: escolhe o campeão     (CRISP-DM 4)
+    ├── evaluate       <- evaluate.py: prova final               (CRISP-DM 5)
+    └── models         <- otimizado_*.joblib e campeões anteriores
+        └── modelo_campeao <- campeão atual: modelocampeaoN.joblib
 ```
 
 > **Regra de ouro:** `data/raw` nunca é editado. Toda transformação gera arquivos novos em `interim/` ou `processed/`.
@@ -608,6 +904,14 @@ Depois rode os notebooks nesta ordem para gerar os dados processados:
 | 2 | [`preprocessamento.ipynb`](notebooks/preprocessamento.ipynb) | `data/raw/games.csv` | `data/processed/games_limpo.csv`, `data/interim/games_preprocessado.csv` |
 | 3 | [`feature_engineering.ipynb`](notebooks/feature_engineering.ipynb) | `data/interim/games_preprocessado.csv` | `data/processed/games_features.csv`, `games_features_meta.json` |
 | 4 | [`divisao_treino_teste.ipynb`](notebooks/divisao_treino_teste.ipynb) | `data/processed/games_features.csv` | `data/processed/treino.csv`, `teste.csv` |
+
+Depois treine, otimize (a seleção roda no fim) e avalie:
+
+```bash
+.venv/Scripts/python src/training/train.py
+.venv/Scripts/python src/otimization/optimize.py
+.venv/Scripts/python src/evaluate/evaluate.py
+```
 
 > O dataset é atualizado no Kaggle com o tempo. Este projeto usou a versão com **125.855 jogos**; versões mais novas podem dar números um pouco diferentes.
 
