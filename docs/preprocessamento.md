@@ -1,8 +1,10 @@
 # Pré-processamento dos dados
 
-Resultados do notebook [`notebooks/preprocessamento.ipynb`](../notebooks/preprocessamento.ipynb), etapa **Preparação dos Dados** do CRISP-DM.
+Resultados dos notebooks [`notebooks/preprocessamento.ipynb`](../notebooks/preprocessamento.ipynb) (seções 1 a 6 e 8 deste documento) e [`notebooks/feature_engineering.ipynb`](../notebooks/feature_engineering.ipynb) (seções 7 e 9), etapa **Preparação dos Dados** do CRISP-DM.
 Entrada: `data/raw/games.csv` (**125.855 jogos**, 40 colunas).
-Saída: `data/processed/`, com a base pronta para o modelo (**55.769 jogos**, **145 variáveis** e o alvo).
+Saída: `data/processed/games_features.csv`, com a base pronta para o modelo (**55.769 jogos**, **145 variáveis** e o alvo).
+
+Fluxo: `preprocessamento.ipynb` → `feature_engineering.ipynb` → `divisao_treino_teste.ipynb`.
 
 Este documento explica o que foi feito em cada passo e por quê. Os problemas tratados aqui foram levantados em [`insights-exploracao.md`](insights-exploracao.md).
 
@@ -13,13 +15,15 @@ Este documento explica o que foi feito em cada passo e por quê. Os problemas tr
 | Arquivo | Linhas × colunas | Conteúdo |
 |---|---|---|
 | `data/processed/games_limpo.csv` | 125.855 × 39 | Catálogo inteiro limpo e com os tipos certos, **antes dos filtros**. Inclui colunas pós-lançamento. Serve para análises e para o assistente LangChain. As listas são gravadas separadas por `\|`. |
-| `data/processed/games_modelo.csv` | 55.769 × 149 | Base **pronta para o modelo**: 2 identificadores, 145 variáveis de entrada e 2 alvos. Tudo numérico, sem nulos. |
-| `data/processed/games_modelo_meta.json` | — | Diz quais colunas são identificadores, variáveis e alvos, além dos parâmetros e dos filtros aplicados. |
+| `data/interim/games_preprocessado.csv` | 55.769 × 42 | Gerado por `preprocessamento.ipynb`: jogos que passaram nos filtros, limpos e com o alvo. As listas são gravadas em JSON. É a entrada de `feature_engineering.ipynb`. |
+| `data/interim/games_preprocessado_meta.json` | — | Colunas de lista, parâmetros e filtros aplicados no pré-processamento. |
+| `data/processed/games_features.csv` | 55.769 × 149 | Gerado por `feature_engineering.ipynb`. Base **pronta para o modelo**: 2 identificadores, 145 variáveis de entrada e 2 alvos. Tudo numérico, sem nulos. É a entrada de `divisao_treino_teste.ipynb`. |
+| `data/processed/games_features_meta.json` | — | Diz quais colunas são identificadores, variáveis e alvos, além dos parâmetros e dos filtros aplicados. |
 
-Como carregar no notebook de modelagem:
+Como carregar (é o que `divisao_treino_teste.ipynb` faz):
 
 ```python
-meta = json.loads(Path("../data/processed/games_modelo_meta.json").read_text(encoding="utf-8"))
+meta = json.loads(Path("../data/processed/games_features_meta.json").read_text(encoding="utf-8"))
 base = pd.read_csv(Path("../data/processed") / meta["arquivo"])
 
 X = base[meta["features"]]
@@ -28,7 +32,7 @@ y = base[meta["alvo_classificacao"]]   # ou meta["alvo_regressao"]
 
 ## Parâmetros
 
-Ficam na primeira célula do notebook, para facilitar novos ciclos do CRISP-DM.
+Ficam na primeira célula de cada notebook, para facilitar novos ciclos do CRISP-DM: `MIN_REVIEWS` e `LIMIAR_ALVO` em `preprocessamento.ipynb`; `MIN_FREQ_FLAG`, `TOP_TAGS` e `USAR_TAGS` em `feature_engineering.ipynb`.
 
 | Parâmetro | Valor | O que controla |
 |---|---|---|

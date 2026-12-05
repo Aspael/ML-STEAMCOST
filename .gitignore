@@ -3,6 +3,8 @@
 !/data/**/.gitkeep
 /models/**/*
 !/models/.gitkeep
+/src/models/**/*
+!/src/models/.gitkeep
 
 # Python
 __pycache__/
