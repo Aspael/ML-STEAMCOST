@@ -1,5 +1,6 @@
 
 
+import importlib.util
 import json
 import sys
 import time
@@ -109,6 +110,18 @@ def main(nomes: list[str]) -> None:
         print(f"{METRICA} otimizado:  {busca.best_score_:.4f} (± {melhor:.4f})")
         print(f"Melhores parâmetros: {busca.best_params_}")
         print(f"Tempo: {time.perf_counter() - inicio:.0f}s -> {caminho.relative_to(RAIZ)}")
+
+    promover_campeao()
+
+
+def promover_campeao() -> None:
+    """Roda a seleção (src/selection/select_model.py): o melhor candidato vira
+    src/models/modelo_campeao/modelocampeaoN.joblib."""
+    spec = importlib.util.spec_from_file_location("select_model", RAIZ / "src" / "selection" / "select_model.py")
+    select_model = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(select_model)
+    print("\n=== Seleção do modelo campeão ===")
+    select_model.main()
 
 
 if __name__ == "__main__":
