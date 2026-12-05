@@ -298,7 +298,9 @@ Then run the notebooks in order to rebuild the processed data:
 | # | Notebook | Reads | Writes |
 |---|---|---|---|
 | 1 | [`exploracao.ipynb`](notebooks/exploracao.ipynb) | `data/raw/games.csv` | nothing (exploration only) |
-| 2 | [`preprocessamento.ipynb`](notebooks/preprocessamento.ipynb) | `data/raw/games.csv` | `data/processed/games_limpo.csv`, `games_modelo.csv`, `games_modelo_meta.json` |
+| 2 | [`preprocessamento.ipynb`](notebooks/preprocessamento.ipynb) | `data/raw/games.csv` | `data/processed/games_limpo.csv`, `data/interim/games_preprocessado.csv` |
+| 3 | [`feature_engineering.ipynb`](notebooks/feature_engineering.ipynb) | `data/interim/games_preprocessado.csv` | `data/processed/games_features.csv`, `games_features_meta.json` |
+| 4 | [`divisao_treino_teste.ipynb`](notebooks/divisao_treino_teste.ipynb) | `data/processed/games_features.csv` | `data/processed/treino.csv`, `teste.csv` |
 
 > The dataset is updated on Kaggle over time. This project used the version with **125,855 games**; newer versions may give slightly different numbers.
 
@@ -603,7 +605,9 @@ Depois rode os notebooks nesta ordem para gerar os dados processados:
 | # | Notebook | Lê | Gera |
 |---|---|---|---|
 | 1 | [`exploracao.ipynb`](notebooks/exploracao.ipynb) | `data/raw/games.csv` | nada (só exploração) |
-| 2 | [`preprocessamento.ipynb`](notebooks/preprocessamento.ipynb) | `data/raw/games.csv` | `data/processed/games_limpo.csv`, `games_modelo.csv`, `games_modelo_meta.json` |
+| 2 | [`preprocessamento.ipynb`](notebooks/preprocessamento.ipynb) | `data/raw/games.csv` | `data/processed/games_limpo.csv`, `data/interim/games_preprocessado.csv` |
+| 3 | [`feature_engineering.ipynb`](notebooks/feature_engineering.ipynb) | `data/interim/games_preprocessado.csv` | `data/processed/games_features.csv`, `games_features_meta.json` |
+| 4 | [`divisao_treino_teste.ipynb`](notebooks/divisao_treino_teste.ipynb) | `data/processed/games_features.csv` | `data/processed/treino.csv`, `teste.csv` |
 
 > O dataset é atualizado no Kaggle com o tempo. Este projeto usou a versão com **125.855 jogos**; versões mais novas podem dar números um pouco diferentes.
 
